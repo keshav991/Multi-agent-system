@@ -3,13 +3,22 @@ from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langchain_core.rate_limiters import InMemoryRateLimiter
 from tools import web_search, scrape_url
 import os
 from dotenv import load_dotenv
 load_dotenv()
+rate_limiter = InMemoryRateLimiter(
+    requests_per_second=0.15,
+    check_every_n_seconds=0.1,
+    max_bucket_size=1
+)
+
 llm = ChatGroq(
-    model="openai/gpt-oss-120b",
-    temperature=0.7
+    model="openai/gpt-oss-20b",
+    temperature=0,
+    max_retries=5,
+    rate_limiter=rate_limiter
 )
 #1st agent 
 def build_search_agent():
